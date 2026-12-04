@@ -1,43 +1,43 @@
 {
   "schema_version": "frozen_official_forecast_v1",
   "forecast_identity": {
-    "run_id": "official_2026-27_46673309704_1",
+    "run_id": "official_2026-27_47366996919_1",
     "season": "2026-27",
-    "gameweek": 13,
-    "published_at": "2026-12-01T15:12:39.634552Z",
-    "generated_at": "2026-12-01T15:12:39.627784Z",
+    "gameweek": 14,
+    "published_at": "2026-12-04T15:49:28.807262Z",
+    "generated_at": "2026-12-04T15:49:28.801662Z",
     "simulator_version": "preseason_hybrid_fixture_v1",
     "output_contract_version": "xpoints_hybrid_v1",
-    "player_count": 569
+    "player_count": 571
   },
   "files": {
     "operational_status.json": {
       "bytes": 420,
-      "sha256": "e3c456ead8a6744df194f012c55844eeb8cab03e7055f62c1ef10f153981229f"
+      "sha256": "538ee596f100a2d056471cbc47ae441bf9fea3a343ce937d0981759106df75fe"
     },
     "player_gameweek_projections.csv": {
-      "bytes": 323779,
-      "sha256": "48fee56becac8ecec83357c6f61712f5529d38b257204e1e9aebf55be50f5938"
+      "bytes": 325260,
+      "sha256": "4ff60f39fd1a1dffab3c1b68ab316527f56f5ccc3180310a9ca192cc3d635eb2"
     },
     "optimized_squad.csv": {
-      "bytes": 8456,
-      "sha256": "58463fb05e018692bd085711ad131c5f4eb746aabd23a6ab8c8680397c593ad5"
+      "bytes": 8405,
+      "sha256": "a341d689bbae15b7964d8a0a83088cdfa4470258f1dd3c04b9982dcfd720be66"
     },
     "optimized_lineup.csv": {
-      "bytes": 3804,
-      "sha256": "2f0aa3a930141a6062a7ba31e8e3c3ab0970f28e9a205032541d62713f869f20"
+      "bytes": 3800,
+      "sha256": "c8a1a80b6b217188c04d985a00b44995ca7f4f6240fe120b8b45416dd1b5aa94"
     },
     "model_comparison.csv": {
-      "bytes": 374,
-      "sha256": "2470b7526920b727e65b39e6b9c777180398157d4def59a5f5e3a3556d9238d0"
+      "bytes": 375,
+      "sha256": "12fefd62a3e175b1feff6a2f7e3e5b1b0d262c6db2efe390ea5f09cf1e09ba7c"
     },
     "data_freshness.json": {
-      "bytes": 11985,
-      "sha256": "b3b3862f17373045791bca163212bc53772e622eeafcfdf8d84efb362202d04e"
+      "bytes": 12315,
+      "sha256": "37c3f402c97fd38d4a43822ebabf2a1670d19f4d5e7a720cb71ddcaa190e6843"
     },
     "run_manifest.json": {
-      "bytes": 19871,
-      "sha256": "86bc236cad7e2a8cb19cfdb7825ab30a9b0a87a19da0e0b8d090bffcb454195f"
+      "bytes": 20215,
+      "sha256": "2da56aecd68fc36185ef700e252a909ebe5aab8d95aa870ea984b3e454338849"
     }
   }
 }
