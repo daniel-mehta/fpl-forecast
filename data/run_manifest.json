@@ -1,15 +1,15 @@
 {
   "code_revision": "b59c56e",
-  "completed_at": "2026-12-04T15:49:28.807262Z",
+  "completed_at": "2026-12-05T03:12:29.569020Z",
   "completion_stage": "published",
-  "created_at": "2026-12-04T15:49:28.807262Z",
+  "created_at": "2026-12-05T03:12:29.569020Z",
   "dirty_worktree": false,
   "fall_back_flags": [
     "neutral_promoted_team"
   ],
   "frontend_schema_version": "phase9_frontend_v1",
   "inferred_official_season": "2026-27",
-  "input_fingerprint": "2588a315c67740601384c6e74ad81c14daa6cd62fcada499a4875baafaf2bb20",
+  "input_fingerprint": "cedb68c55c92a7759767aa539483df200f2c86948cfcb1dee5f09873f1ed85ac",
   "launch_state": "READY_TO_REFRESH",
   "model_lineage": {
     "cold_start_count": 0,
@@ -23,8 +23,8 @@
     "current_team_count": 20,
     "decision_candidate_count": 2855,
     "decision_optimizer": "D2_EXPECTED_REALIZED_POINTS",
-    "decision_optimizer_scope": "D1 globally optimal full-candidate MILP seed, then deterministic full-pool one-swap local search scored by exact expected realized points; termination=configured_iteration_bound_reached; final fixed-squad lineup refined to a single-change local optimum; not a global proof for D2.",
-    "decision_run_id": "official_2026-27_47366996919_1_decision_current",
+    "decision_optimizer_scope": "D1 globally optimal full-candidate MILP seed, then deterministic full-pool one-swap local search scored by exact expected realized points; termination=one_swap_local_optimum; final fixed-squad lineup refined to a single-change local optimum; not a global proof for D2.",
+    "decision_run_id": "official_2026-27_47470513225_1_decision_current",
     "deferred_historical_fixture_ids": [],
     "element_summary_player_ids": [
       28,
@@ -56,7 +56,7 @@
       "teams_total": 20,
       "teams_with_stable_uid": 20
     },
-    "max_completed_source_available_time": "2026-12-04T15:40:06.393437+00:00",
+    "max_completed_source_available_time": "2026-12-05T02:59:57.525687+00:00",
     "minutes_diagnostics": [
       {
         "details": {
@@ -105,7 +105,7 @@
         "training_rows": 121848
       }
     ],
-    "minutes_model_run_id": "official_2026-27_47366996919_1_minutes_current",
+    "minutes_model_run_id": "official_2026-27_47470513225_1_minutes_current",
     "minutes_models": [
       "M3_EWMA_MINUTES",
       "M5_REGULARIZED_STATE_SOFTMAX",
@@ -116,211 +116,211 @@
     "official_deadline": "2026-12-05T11:00:00+00:00",
     "official_snapshots": {
       "bootstrap_static": {
-        "raw_snapshot_file": "fpl_api/2026-27/bootstrap_static/20261204T153930168000Z.json",
-        "retrieved_at": "2026-12-04T15:39:30.168000Z",
-        "sha256": "689fb8fd59e4298bdc9107864e909a2f62580b7aeb2523140d4e14c58849eec8",
+        "raw_snapshot_file": "fpl_api/2026-27/bootstrap_static/20261205T025907236929Z.json",
+        "retrieved_at": "2026-12-05T02:59:07.236929Z",
+        "sha256": "b696b7946a24115099e77911950170a46fc50b1bb14fdce98d8b236d43d02f71",
         "source_url": "https://fantasy.premierleague.com/api/bootstrap-static/"
       },
       "element_summary_131": {
         "element_id": 131,
-        "raw_snapshot_file": "fpl_api/2026-27/element_summary_131/20261204T153930735153Z.json",
-        "retrieved_at": "2026-12-04T15:39:30.735153Z",
+        "raw_snapshot_file": "fpl_api/2026-27/element_summary_131/20261205T025907746890Z.json",
+        "retrieved_at": "2026-12-05T02:59:07.746890Z",
         "sha256": "3392b08e45964574f5f947f71563e1f46847e0cb03d9eeef28c54222efbdfa6e",
         "source_url": "https://fantasy.premierleague.com/api/element-summary/131/"
       },
       "element_summary_147": {
         "element_id": 147,
-        "raw_snapshot_file": "fpl_api/2026-27/element_summary_147/20261204T153930789617Z.json",
-        "retrieved_at": "2026-12-04T15:39:30.789617Z",
+        "raw_snapshot_file": "fpl_api/2026-27/element_summary_147/20261205T025907779015Z.json",
+        "retrieved_at": "2026-12-05T02:59:07.779015Z",
         "sha256": "049768584ec637aab5ed63d4a356c5ec3678d70dabfaed07ac200f2e01d07300",
         "source_url": "https://fantasy.premierleague.com/api/element-summary/147/"
       },
       "element_summary_153": {
         "element_id": 153,
-        "raw_snapshot_file": "fpl_api/2026-27/element_summary_153/20261204T153930896063Z.json",
-        "retrieved_at": "2026-12-04T15:39:30.896063Z",
+        "raw_snapshot_file": "fpl_api/2026-27/element_summary_153/20261205T025907808349Z.json",
+        "retrieved_at": "2026-12-05T02:59:07.808349Z",
         "sha256": "5461b81c168c73cd01710c9906fbd2031bff26161ebf2b8ca45137593b9b7b12",
         "source_url": "https://fantasy.premierleague.com/api/element-summary/153/"
       },
       "element_summary_155": {
         "element_id": 155,
-        "raw_snapshot_file": "fpl_api/2026-27/element_summary_155/20261204T153930916754Z.json",
-        "retrieved_at": "2026-12-04T15:39:30.916754Z",
+        "raw_snapshot_file": "fpl_api/2026-27/element_summary_155/20261205T025907828504Z.json",
+        "retrieved_at": "2026-12-05T02:59:07.828504Z",
         "sha256": "7d145bb5e26b5771c4c3fccabb537c999e10c563615e01da5886fbf3c0f929ee",
         "source_url": "https://fantasy.premierleague.com/api/element-summary/155/"
       },
       "element_summary_166": {
         "element_id": 166,
-        "raw_snapshot_file": "fpl_api/2026-27/element_summary_166/20261204T153930947727Z.json",
-        "retrieved_at": "2026-12-04T15:39:30.947727Z",
+        "raw_snapshot_file": "fpl_api/2026-27/element_summary_166/20261205T025907856118Z.json",
+        "retrieved_at": "2026-12-05T02:59:07.856118Z",
         "sha256": "77a0cc7c2c4400ff6eaef35648375f358dd50e9d75110c6f1cdc26fc35f42949",
         "source_url": "https://fantasy.premierleague.com/api/element-summary/166/"
       },
       "element_summary_167": {
         "element_id": 167,
-        "raw_snapshot_file": "fpl_api/2026-27/element_summary_167/20261204T153930964583Z.json",
-        "retrieved_at": "2026-12-04T15:39:30.964583Z",
+        "raw_snapshot_file": "fpl_api/2026-27/element_summary_167/20261205T025907879195Z.json",
+        "retrieved_at": "2026-12-05T02:59:07.879195Z",
         "sha256": "1dacd09018f3b1062897a441fc1cbbc3e09b2b0a66535ac3456006cde514bc68",
         "source_url": "https://fantasy.premierleague.com/api/element-summary/167/"
       },
       "element_summary_201": {
         "element_id": 201,
-        "raw_snapshot_file": "fpl_api/2026-27/element_summary_201/20261204T153930997602Z.json",
-        "retrieved_at": "2026-12-04T15:39:30.997602Z",
+        "raw_snapshot_file": "fpl_api/2026-27/element_summary_201/20261205T025907932985Z.json",
+        "retrieved_at": "2026-12-05T02:59:07.932985Z",
         "sha256": "b6b0cd20c124a1ff0caf133f3fa08db27927ffee7b2e2d8fb713afad76a7a03e",
         "source_url": "https://fantasy.premierleague.com/api/element-summary/201/"
       },
       "element_summary_237": {
         "element_id": 237,
-        "raw_snapshot_file": "fpl_api/2026-27/element_summary_237/20261204T153931031459Z.json",
-        "retrieved_at": "2026-12-04T15:39:31.031459Z",
+        "raw_snapshot_file": "fpl_api/2026-27/element_summary_237/20261205T025907981232Z.json",
+        "retrieved_at": "2026-12-05T02:59:07.981232Z",
         "sha256": "00ed1c645f550ebe69595eec7bd0716df7b19216221b9f9142fae797246dd0fb",
         "source_url": "https://fantasy.premierleague.com/api/element-summary/237/"
       },
       "element_summary_238": {
         "element_id": 238,
-        "raw_snapshot_file": "fpl_api/2026-27/element_summary_238/20261204T153931051309Z.json",
-        "retrieved_at": "2026-12-04T15:39:31.051309Z",
+        "raw_snapshot_file": "fpl_api/2026-27/element_summary_238/20261205T025908000721Z.json",
+        "retrieved_at": "2026-12-05T02:59:08.000721Z",
         "sha256": "0d623fd0ce63e4a0c7dbfcc457381317d4af3c31ec560b1149125b2e8ea9f6f7",
         "source_url": "https://fantasy.premierleague.com/api/element-summary/238/"
       },
       "element_summary_240": {
         "element_id": 240,
-        "raw_snapshot_file": "fpl_api/2026-27/element_summary_240/20261204T153931076599Z.json",
-        "retrieved_at": "2026-12-04T15:39:31.076599Z",
+        "raw_snapshot_file": "fpl_api/2026-27/element_summary_240/20261205T025908021156Z.json",
+        "retrieved_at": "2026-12-05T02:59:08.021156Z",
         "sha256": "1e643a196682c64ed7b8f1963ed2ca3fffa44248cb52c21c38e6b3247eaae0b6",
         "source_url": "https://fantasy.premierleague.com/api/element-summary/240/"
       },
       "element_summary_28": {
         "element_id": 28,
-        "raw_snapshot_file": "fpl_api/2026-27/element_summary_28/20261204T153930551680Z.json",
-        "retrieved_at": "2026-12-04T15:39:30.551680Z",
+        "raw_snapshot_file": "fpl_api/2026-27/element_summary_28/20261205T025907638785Z.json",
+        "retrieved_at": "2026-12-05T02:59:07.638785Z",
         "sha256": "75acb8a4d2c757b8ec801aabe00a1fa2f4a4d790e12634b256a564817e4caa0c",
         "source_url": "https://fantasy.premierleague.com/api/element-summary/28/"
       },
       "element_summary_401": {
         "element_id": 401,
-        "raw_snapshot_file": "fpl_api/2026-27/element_summary_401/20261204T153931175699Z.json",
-        "retrieved_at": "2026-12-04T15:39:31.175699Z",
+        "raw_snapshot_file": "fpl_api/2026-27/element_summary_401/20261205T025908152421Z.json",
+        "retrieved_at": "2026-12-05T02:59:08.152421Z",
         "sha256": "5303fe0b02ecd436fe9d55f869e8e31294c649803a71ab16f60b879cb3d7534f",
         "source_url": "https://fantasy.premierleague.com/api/element-summary/401/"
       },
       "element_summary_403": {
         "element_id": 403,
-        "raw_snapshot_file": "fpl_api/2026-27/element_summary_403/20261204T153931197266Z.json",
-        "retrieved_at": "2026-12-04T15:39:31.197266Z",
+        "raw_snapshot_file": "fpl_api/2026-27/element_summary_403/20261205T025908178525Z.json",
+        "retrieved_at": "2026-12-05T02:59:08.178525Z",
         "sha256": "1f4c745de4deaa2e82b9bfb971b2b8cd130335883bde0bab82674abe40004a26",
         "source_url": "https://fantasy.premierleague.com/api/element-summary/403/"
       },
       "element_summary_405": {
         "element_id": 405,
-        "raw_snapshot_file": "fpl_api/2026-27/element_summary_405/20261204T153931244306Z.json",
-        "retrieved_at": "2026-12-04T15:39:31.244306Z",
+        "raw_snapshot_file": "fpl_api/2026-27/element_summary_405/20261205T025908199013Z.json",
+        "retrieved_at": "2026-12-05T02:59:08.199013Z",
         "sha256": "38555e711cfc0ffd1ff8d51cdac45d14253b81f48072fbc33d49c963dbea9adf",
         "source_url": "https://fantasy.premierleague.com/api/element-summary/405/"
       },
       "element_summary_501": {
         "element_id": 501,
-        "raw_snapshot_file": "fpl_api/2026-27/element_summary_501/20261204T153931312941Z.json",
-        "retrieved_at": "2026-12-04T15:39:31.312941Z",
+        "raw_snapshot_file": "fpl_api/2026-27/element_summary_501/20261205T025908284103Z.json",
+        "retrieved_at": "2026-12-05T02:59:08.284103Z",
         "sha256": "af46cfe581a7eb86e08e9ff6f372b8a6083961e3505655702d605878435fdecd",
         "source_url": "https://fantasy.premierleague.com/api/element-summary/501/"
       },
       "element_summary_578": {
         "element_id": 578,
-        "raw_snapshot_file": "fpl_api/2026-27/element_summary_578/20261204T153931393575Z.json",
-        "retrieved_at": "2026-12-04T15:39:31.393575Z",
+        "raw_snapshot_file": "fpl_api/2026-27/element_summary_578/20261205T025908355609Z.json",
+        "retrieved_at": "2026-12-05T02:59:08.355609Z",
         "sha256": "fd90710f4d2eb261fc54dca852f2ef9dd5bf1404cee0828dbd1438f50cf49749",
         "source_url": "https://fantasy.premierleague.com/api/element-summary/578/"
       },
       "element_summary_91": {
         "element_id": 91,
-        "raw_snapshot_file": "fpl_api/2026-27/element_summary_91/20261204T153930615078Z.json",
-        "retrieved_at": "2026-12-04T15:39:30.615078Z",
+        "raw_snapshot_file": "fpl_api/2026-27/element_summary_91/20261205T025907700861Z.json",
+        "retrieved_at": "2026-12-05T02:59:07.700861Z",
         "sha256": "c6faff03e4b5cb368961617975fd370ebc4a62224d174a715e28c2dddebd86b7",
         "source_url": "https://fantasy.premierleague.com/api/element-summary/91/"
       },
       "event_live_1": {
-        "raw_snapshot_file": "fpl_api/2026-27/event_live_1/20261204T153930442351Z.json",
-        "retrieved_at": "2026-12-04T15:39:30.442351Z",
+        "raw_snapshot_file": "fpl_api/2026-27/event_live_1/20261205T025907583241Z.json",
+        "retrieved_at": "2026-12-05T02:59:07.583241Z",
         "sha256": "d261ad0ed92dd6a473b661b3861fde6d629d0ea1adc7026b035f285039acaecd",
         "source_url": "https://fantasy.premierleague.com/api/event/1/live/"
       },
       "event_live_10": {
-        "raw_snapshot_file": "fpl_api/2026-27/event_live_10/20261204T153957337998Z.json",
-        "retrieved_at": "2026-12-04T15:39:57.337998Z",
+        "raw_snapshot_file": "fpl_api/2026-27/event_live_10/20261205T025944821417Z.json",
+        "retrieved_at": "2026-12-05T02:59:44.821417Z",
         "sha256": "339c7619297458851ed58549f889b19ae5bdc9c6d9d0e41b16131ee687a799d0",
         "source_url": "https://fantasy.premierleague.com/api/event/10/live/"
       },
       "event_live_11": {
-        "raw_snapshot_file": "fpl_api/2026-27/event_live_11/20261204T154000337423Z.json",
-        "retrieved_at": "2026-12-04T15:40:00.337423Z",
+        "raw_snapshot_file": "fpl_api/2026-27/event_live_11/20261205T025949029595Z.json",
+        "retrieved_at": "2026-12-05T02:59:49.029595Z",
         "sha256": "4e334d7c8bc54ff345f6a294453c890d87d6315edcf191d341dcb4263369a207",
         "source_url": "https://fantasy.premierleague.com/api/event/11/live/"
       },
       "event_live_12": {
-        "raw_snapshot_file": "fpl_api/2026-27/event_live_12/20261204T154003343453Z.json",
-        "retrieved_at": "2026-12-04T15:40:03.343453Z",
+        "raw_snapshot_file": "fpl_api/2026-27/event_live_12/20261205T025953248822Z.json",
+        "retrieved_at": "2026-12-05T02:59:53.248822Z",
         "sha256": "2f596b8cb3144873e5e94e30446b6458283251c6826183e37312b9dbf25d468f",
         "source_url": "https://fantasy.premierleague.com/api/event/12/live/"
       },
       "event_live_13": {
-        "raw_snapshot_file": "fpl_api/2026-27/event_live_13/20261204T154006393437Z.json",
-        "retrieved_at": "2026-12-04T15:40:06.393437Z",
+        "raw_snapshot_file": "fpl_api/2026-27/event_live_13/20261205T025957525687Z.json",
+        "retrieved_at": "2026-12-05T02:59:57.525687Z",
         "sha256": "8603f7b14123f9260b73a916fac5968a4251ec1c9a6e31855b44360f4e45a5c3",
         "source_url": "https://fantasy.premierleague.com/api/event/13/live/"
       },
       "event_live_2": {
-        "raw_snapshot_file": "fpl_api/2026-27/event_live_2/20261204T153933825578Z.json",
-        "retrieved_at": "2026-12-04T15:39:33.825578Z",
+        "raw_snapshot_file": "fpl_api/2026-27/event_live_2/20261205T025911761082Z.json",
+        "retrieved_at": "2026-12-05T02:59:11.761082Z",
         "sha256": "a7850ee17641ddd2cc87b493000c182f99f620db11d694049b9f2d6fd059e7c1",
         "source_url": "https://fantasy.premierleague.com/api/event/2/live/"
       },
       "event_live_3": {
-        "raw_snapshot_file": "fpl_api/2026-27/event_live_3/20261204T153936569771Z.json",
-        "retrieved_at": "2026-12-04T15:39:36.569771Z",
+        "raw_snapshot_file": "fpl_api/2026-27/event_live_3/20261205T025915647252Z.json",
+        "retrieved_at": "2026-12-05T02:59:15.647252Z",
         "sha256": "71695e689cb814c3c80c24b83adb0dcc1a92aae9f55b5c4bd5c712b5fdf90ab5",
         "source_url": "https://fantasy.premierleague.com/api/event/3/live/"
       },
       "event_live_4": {
-        "raw_snapshot_file": "fpl_api/2026-27/event_live_4/20261204T153939456115Z.json",
-        "retrieved_at": "2026-12-04T15:39:39.456115Z",
+        "raw_snapshot_file": "fpl_api/2026-27/event_live_4/20261205T025919686653Z.json",
+        "retrieved_at": "2026-12-05T02:59:19.686653Z",
         "sha256": "1696dabf8386861da2b0a9d53e3536ce48d6b7e788008c007288faf476aef7a3",
         "source_url": "https://fantasy.premierleague.com/api/event/4/live/"
       },
       "event_live_5": {
-        "raw_snapshot_file": "fpl_api/2026-27/event_live_5/20261204T153942392541Z.json",
-        "retrieved_at": "2026-12-04T15:39:42.392541Z",
+        "raw_snapshot_file": "fpl_api/2026-27/event_live_5/20261205T025923824244Z.json",
+        "retrieved_at": "2026-12-05T02:59:23.824244Z",
         "sha256": "afa11b34fa6f69b830820224af0c8d2e6541612be15e66c81f02a85de761826f",
         "source_url": "https://fantasy.premierleague.com/api/event/5/live/"
       },
       "event_live_6": {
-        "raw_snapshot_file": "fpl_api/2026-27/event_live_6/20261204T153945386333Z.json",
-        "retrieved_at": "2026-12-04T15:39:45.386333Z",
+        "raw_snapshot_file": "fpl_api/2026-27/event_live_6/20261205T025928000230Z.json",
+        "retrieved_at": "2026-12-05T02:59:28.000230Z",
         "sha256": "1f0ef39d2407d056cc827cccd21f73b86dfc535f5fa683a11c051e9fcc951218",
         "source_url": "https://fantasy.premierleague.com/api/event/6/live/"
       },
       "event_live_7": {
-        "raw_snapshot_file": "fpl_api/2026-27/event_live_7/20261204T153948362951Z.json",
-        "retrieved_at": "2026-12-04T15:39:48.362951Z",
+        "raw_snapshot_file": "fpl_api/2026-27/event_live_7/20261205T025932207469Z.json",
+        "retrieved_at": "2026-12-05T02:59:32.207469Z",
         "sha256": "12a434cab5aa83deb8642562e54ddd1b1573dab5f238f7adf9b6644f47888c1b",
         "source_url": "https://fantasy.premierleague.com/api/event/7/live/"
       },
       "event_live_8": {
-        "raw_snapshot_file": "fpl_api/2026-27/event_live_8/20261204T153951338902Z.json",
-        "retrieved_at": "2026-12-04T15:39:51.338902Z",
+        "raw_snapshot_file": "fpl_api/2026-27/event_live_8/20261205T025936432168Z.json",
+        "retrieved_at": "2026-12-05T02:59:36.432168Z",
         "sha256": "a92196bf9e6dc6b3005c00f622bcc02ea1754a9055f13f56afdd213a8ecb4d01",
         "source_url": "https://fantasy.premierleague.com/api/event/8/live/"
       },
       "event_live_9": {
-        "raw_snapshot_file": "fpl_api/2026-27/event_live_9/20261204T153954344733Z.json",
-        "retrieved_at": "2026-12-04T15:39:54.344733Z",
+        "raw_snapshot_file": "fpl_api/2026-27/event_live_9/20261205T025940632778Z.json",
+        "retrieved_at": "2026-12-05T02:59:40.632778Z",
         "sha256": "7ca83bd3d917fb507ab78bffe502db17679455bd31be58b95d62586cc3f694b3",
         "source_url": "https://fantasy.premierleague.com/api/event/9/live/"
       },
       "fixtures": {
-        "raw_snapshot_file": "fpl_api/2026-27/fixtures/20261204T153930170192Z.json",
-        "retrieved_at": "2026-12-04T15:39:30.170192Z",
+        "raw_snapshot_file": "fpl_api/2026-27/fixtures/20261205T025907239271Z.json",
+        "retrieved_at": "2026-12-05T02:59:07.239271Z",
         "sha256": "2c936daedb8fc76e7b55ec9f57edf58e199249d40a3a5d53a6ebedf483a3ad0c",
         "source_url": "https://fantasy.premierleague.com/api/fixtures/"
       }
@@ -346,10 +346,10 @@
         "converged": true,
         "home_lambda_clipped": 0,
         "iterations": 4,
-        "max_abs_gradient": 4.627183858296746e-9,
+        "max_abs_gradient": 4.632973671370166e-9,
         "minimum_tau": null,
         "model_name": "T2_REGULARIZED_ATTACK_DEFENCE",
-        "objective": 1498.2260189520844,
+        "objective": 1498.5585905235216,
         "rho": null,
         "rho_lower_bound": null,
         "rho_upper_bound": null,
@@ -368,7 +368,7 @@
       "historical": 18
     },
     "team_model": "T2_REGULARIZED_ATTACK_DEFENCE",
-    "team_model_run_id": "official_2026-27_47366996919_1_team_current",
+    "team_model_run_id": "official_2026-27_47470513225_1_team_current",
     "team_ratings_rows": 27,
     "training_seasons": [
       "2022-23",
@@ -376,7 +376,7 @@
       "2024-25",
       "2025-26"
     ],
-    "xpoints_model_run_id": "official_2026-27_47366996919_1_xpoints_current",
+    "xpoints_model_run_id": "official_2026-27_47470513225_1_xpoints_current",
     "xpoints_models": [
       "X2_TEAM_CONSTRAINED_SIM_M3",
       "X2_TEAM_CONSTRAINED_SIM_M5",
@@ -428,7 +428,7 @@
   },
   "previous_latest_successful_run_id": null,
   "run_class": "authoritative_publication",
-  "run_id": "official_2026-27_47366996919_1",
+  "run_id": "official_2026-27_47470513225_1",
   "schema_version": "phase8_operational_v1",
   "source_state": {
     "commit": "b59c56ef7f0f7ef768d29ea07da972b155100521",
