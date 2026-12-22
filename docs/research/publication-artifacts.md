@@ -28,7 +28,7 @@ generator no longer creates them. This does not erase their earlier Git history.
 
 The clean clone can inspect aggregate assets and run publication validation without restricted
 inputs. Rebuilding every result requires the hashed excluded inputs and the source availability
-record described in `README_SLOAN.md`; the public repository alone does not reproduce every table
+record described in [`README_RESEARCH.md`](../../README_RESEARCH.md); the public repository alone does not reproduce every table
 or figure. No release/archive work is part of the Oct. 1 readiness pass.
 
 ## Clean replay record

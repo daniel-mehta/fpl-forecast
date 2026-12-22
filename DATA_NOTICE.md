@@ -18,7 +18,7 @@ embedded in the final manuscript. They are not a release of the underlying playe
 
 The separate `official-forecast-data` branch and public dashboard contain sanitized operational
 forecasts. Their existence does not establish permission to redistribute raw, normalized, or
-row-level research inputs in a Sloan submission. The previously tracked player-level prospective
+row-level research inputs in a research submission. The previously tracked player-level prospective
 Table 8 and Figure 8 are excluded from the current `main` submission bundle pending rights review;
 their earlier public Git history is a separate review item and is not erased by this working-tree
 change.
@@ -31,7 +31,7 @@ requirements of each source they choose to access.
 
 The SSAC research-data requirement still needs a written interpretation from Sloan. This project
 provides pinned source URLs and revisions, retrieval timestamps and hashes, a schema, aggregate
-results, code/configuration, and conditional reproduction guidance in [`README_SLOAN.md`](README_SLOAN.md).
+results, code/configuration, and conditional reproduction guidance in [`README_RESEARCH.md`](README_RESEARCH.md).
 Those materials do not make the excluded row-level data publicly available. Whether links plus
 retrieval scripts and hashes satisfy Sloan, and whether any derived row-level data can lawfully be
 shared, remain external decisions. Work on the legally safe public bundle proceeds while those

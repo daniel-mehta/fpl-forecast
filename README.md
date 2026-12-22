@@ -1,6 +1,8 @@
 # FPL Forecast
 
-**MIT Sloan reviewers:** Please start with [`README_SLOAN.md`](README_SLOAN.md) for the research audit, evidence map, data boundaries, and rights-bounded reproduction guide.
+The research abstract was accepted for a poster at the [2027 American Soccer Insights (ASI) Summit](https://americansoccerinsights.com/), hosted by Rice University. Attendance is pending.
+
+For the research audit, evidence map, data boundaries, and rights-bounded reproduction guide, see [`README_RESEARCH.md`](README_RESEARCH.md).
 
 FPL Forecast is an end-to-end, time-aware Fantasy Premier League forecasting and
 decision system. It combines data engineering, statistical football modelling,
@@ -219,7 +221,7 @@ intervals, zero-point probabilities, and tail probabilities such as P(5+).
 
 The public publication record now covers GW1-GW6. The earlier GW1 validation successor is a
 non-published rehearsal and must not replace any frozen official run. Named player-level rehearsal
-tables and figures are excluded from the Sloan research bundle pending redistribution-rights review.
+tables and figures are excluded from the research bundle pending redistribution-rights review.
 See the prospective publication registry for the authoritative run identifiers; outcome scoring is
 a separate evaluation.
 
@@ -359,7 +361,7 @@ The tracked publication generator and the policy for manuscript-facing tables, f
 manifests are documented in
 [`docs/research/publication-artifacts.md`](docs/research/publication-artifacts.md). For the final manuscript's
 claim-to-artifact index, source/input hashes, schema, and legally bounded reproduction procedure,
-start with [`README_SLOAN.md`](README_SLOAN.md). A clean clone can inspect the committed aggregate
+start with [`README_RESEARCH.md`](README_RESEARCH.md). A clean clone can inspect the committed aggregate
 evidence but cannot regenerate every result from the repository alone: restricted input and
 row-level research artifacts are excluded.
 
@@ -402,7 +404,7 @@ This repository uses or supports ingestion from:
 - Vaastav's Fantasy Premier League historical dataset repository for historical FPL CSV files.
 
 Raw and normalized third-party data are intentionally excluded from Git. See [DATA_NOTICE.md](DATA_NOTICE.md)
-for data-rights boundaries and [`README_SLOAN.md`](README_SLOAN.md) for the research input inventory
+for data-rights boundaries and [`README_RESEARCH.md`](README_RESEARCH.md) for the research input inventory
 and reproduction limits. No Premier League, Fantasy Premier League, or club logos, crests, or
 copied visual identity are included in the tracked source tree.
 

@@ -1,5 +1,7 @@
 # SSAC27 research repository guide (final manuscript)
 
+**Historical record:** This guide preserves the Sloan submission context. For current research status and reviewer guidance, see [`README_RESEARCH.md`](README_RESEARCH.md).
+
 This guide describes the public evidence for the final manuscript, *From Forecasts to Decisions*, as prepared for the
 October 1 abstract submission. It is a research audit guide, not a claim that the public repository
 contains every input row. The author-supplied final manuscript PDF is the wording authority and is not tracked.
