@@ -228,20 +228,23 @@ a separate evaluation.
 ## Frontend And Dashboard
 
 The frontend in `frontend/` is Vite, React, TypeScript, and ordinary CSS. It reads static copies of
-the latest `phase9_frontend_v1` artifacts from `frontend/public/data/`. It does not execute Python,
-fetch live FPL data, run optimization, or modify operational outputs.
+the latest `phase9_frontend_v1` artifacts from `frontend/public/data/`. It does not execute Python or
+modify operational outputs. Your Team can also retrieve a public FPL squad through a free relay.
 
 The dashboard's Player Finder returns up to five highest-projected players for a chosen position and
 maximum official price. Optionally choose a player to compare same-position replacements from the
 same current official forecast. It does not account for complete-squad legality, selling prices,
 bank balance, free transfers, transfer hits, or multi-gameweek planning.
 
-The static `Your Team` view accepts a manually entered legal 15-player squad and applies the
-Python-authoritative fixed-squad D2 lineup, bench-order and captaincy logic in the browser. It uses
-only the frozen target-Gameweek projection, including the additive direct
+The static `Your Team` view imports a 15-player squad from an FPL team ID or accepts players manually,
+and applies the Python-authoritative fixed-squad D2 lineup, bench-order and captaincy logic in the
+browser. It uses only the frozen target-Gameweek projection, including the additive direct
 `expected_points_given_appearance` simulation output. Squad selections, entered selling prices,
 bank, free transfers and transfer-mode preference are saved only in browser `localStorage` and are
-invalidated when the frozen forecast identity changes. Independent suggestions are the default:
+invalidated when the frozen forecast identity changes. The team ID is saved separately for manual
+refreshes; it and the public squad pass through the shared relay, with no FPL password needed. The
+imported squad is from the latest available Gameweek deadline and may not include later transfers.
+Independent suggestions are the default:
 each outgoing-player group is a separate exact one-transfer comparison against the unchanged squad,
 using the original bank and club composition. Users may instead select a combined plan, where the
 entered free-transfer count is the maximum connected number of moves and up to two alternatives per

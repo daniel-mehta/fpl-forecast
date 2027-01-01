@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { FrontendData, JsonRecord } from "./data";
 import {
   optimizerPlayersFromProjections,
@@ -23,7 +23,9 @@ import {
   restoreYourTeam,
   saveYourTeam,
   type ForecastIdentity,
+  YOUR_TEAM_ID_STORAGE_KEY,
 } from "./yourTeamStorage";
+import { importTeam } from "./yourTeamImport";
 import { formatDate, formatNumber, formatPercentage, formatPrice, formatTeam } from "./formatting";
 import { InfoTooltip, InformationLabel } from "./InfoTooltip";
 
@@ -64,8 +66,20 @@ export function YourTeamPage({ data }: YourTeamPageProps) {
   const [combineRecommendations, setCombineRecommendations] = useState(false);
   const [search, setSearch] = useState("");
   const [message, setMessage] = useState("");
+  const [teamId, setTeamId] = useState(() => {
+    try {
+      return browserStorage()?.getItem(YOUR_TEAM_ID_STORAGE_KEY) ?? "";
+    } catch {
+      return "";
+    }
+  });
+  const [importNotice, setImportNotice] = useState<{ text: string; error: boolean } | null>(null);
+  const [importing, setImporting] = useState(false);
+  const importVersion = useRef(0);
   const [calculation, setCalculation] = useState<Calculation | null>(null);
   const [calculating, setCalculating] = useState(false);
+
+  useEffect(() => () => { importVersion.current += 1; }, []);
 
   useEffect(() => {
     if (!identity || !contract.valid) return;
@@ -166,6 +180,53 @@ export function YourTeamPage({ data }: YourTeamPageProps) {
     invalidateCalculation();
   }
 
+  async function refreshSquad() {
+    const id = teamId.trim();
+    const request = ++importVersion.current;
+    setImportNotice(null);
+    setImporting(true);
+    try {
+      const result = await importTeam(id, identity!.season, pool);
+      if (request !== importVersion.current) return;
+      setSelectedIds(result.players.map((player) => player.id));
+      setSellingPrices((current) => Object.fromEntries(result.players.map((player) => [
+        player.id,
+        selectedSet.has(player.id) ? current[player.id] ?? player.priceTenths : player.priceTenths,
+      ])));
+      setSellingPriceInputs((current) => Object.fromEntries(result.players.map((player) => [
+        player.id,
+        selectedSet.has(player.id) ? current[player.id] ?? formatBankInput(player.priceTenths) : formatBankInput(player.priceTenths),
+      ])));
+      setTeamId(id);
+      let savedId = false;
+      try {
+        const storage = browserStorage();
+        if (storage) {
+          storage.setItem(YOUR_TEAM_ID_STORAGE_KEY, id);
+          savedId = true;
+        }
+      } catch {
+        // Import still works if the browser cannot save the team ID.
+      }
+      setSearch("");
+      setCalculation(null);
+      setMessage("");
+      setImportNotice({
+        text: `Imported the Gameweek ${result.gameweek} squad.${savedId ? "" : " The team ID could not be saved in this browser."}`,
+        error: false,
+      });
+    } catch (error) {
+      if (request === importVersion.current) {
+        setImportNotice({
+          text: error instanceof Error ? error.message : "Could not load the FPL squad. Please try again.",
+          error: true,
+        });
+      }
+    } finally {
+      if (request === importVersion.current) setImporting(false);
+    }
+  }
+
   async function calculate() {
     const inputErrors = [
       ...squadErrors,
@@ -221,7 +282,10 @@ export function YourTeamPage({ data }: YourTeamPageProps) {
 
   function reset() {
     const storage = browserStorage();
-    if (storage) resetYourTeam(storage);
+    if (storage) {
+      resetYourTeam(storage);
+      storage.removeItem(YOUR_TEAM_ID_STORAGE_KEY);
+    }
     setSelectedIds([]);
     setSellingPrices({});
     setSellingPriceInputs({});
@@ -231,6 +295,8 @@ export function YourTeamPage({ data }: YourTeamPageProps) {
     setFreeTransfersInput("1");
     setCombineRecommendations(false);
     setSearch("");
+    setTeamId("");
+    setImportNotice(null);
     setCalculation(null);
     setMessage("Your saved squad and inputs were cleared from this browser.");
   }
@@ -254,14 +320,15 @@ export function YourTeamPage({ data }: YourTeamPageProps) {
       <section aria-labelledby="your-team-heading">
         <div className="section-heading">
           <div>
-            <p className="eyebrow">Private browser tool</p>
+            <p className="eyebrow">Squad planner</p>
             <h2 id="your-team-heading">Your Team</h2>
           </div>
-          <button type="button" className="secondary-action" onClick={reset}>Reset Your Team</button>
+          <button type="button" className="secondary-action" onClick={reset} disabled={importing}>Reset Your Team</button>
         </div>
         <p className="your-team-intro">
-          Enter your 15-player squad manually. Your squad, selling prices, bank and free transfers
-          stay in this browser&apos;s localStorage and are never sent anywhere.
+          Import your squad using your FPL team ID, or select players manually. Your squad, selling
+          prices, bank and free transfers are stored in this browser. Imports send the team ID and
+          public FPL squad through a free third-party service; no FPL password is needed.
         </p>
         <dl className="finder-trace" aria-label="Your Team forecast identity">
           <div><dt>Forecast</dt><dd>{identity.season}, Gameweek {identity.gameweek}</dd></div>
@@ -270,17 +337,36 @@ export function YourTeamPage({ data }: YourTeamPageProps) {
         </dl>
       </section>
 
-      <section className="team-entry" aria-labelledby="team-entry-heading" aria-busy={calculating}>
+      <section className="team-entry" aria-labelledby="team-entry-heading" aria-busy={calculating || importing}>
         <div className="section-heading">
           <div><p className="eyebrow">15-player squad</p><h2 id="team-entry-heading">Team entry</h2></div>
           <p className="section-note">Squad cost {formatPrice(squadCost)} · {selected.length}/15 selected</p>
         </div>
+        <form className="team-import" onSubmit={(event) => { event.preventDefault(); void refreshSquad(); }}>
+          <div className="team-entry-field team-import-field">
+            <span className="control-label"><label htmlFor="your-team-id">FPL team ID</label> <InfoTooltip label="FPL team ID">Open the Points page for your team on the Fantasy Premier League website. Your team ID is the number in the page URL after /entry/.</InfoTooltip></span>
+            <input
+              id="your-team-id"
+              type="text"
+              inputMode="numeric"
+              value={teamId}
+              disabled={importing || calculating}
+              onChange={(event) => { setTeamId(event.target.value); setImportNotice(null); }}
+            />
+          </div>
+          <button type="submit" className="secondary-action" disabled={importing || calculating}>
+            {importing ? "Importing…" : "Import / refresh squad"}
+          </button>
+        </form>
+        <p className="field-help">Imports the latest available Gameweek squad. Transfers made after its deadline may not appear.</p>
+        {importNotice && <p className={importNotice.error ? "field-error" : "field-help"} role={importNotice.error ? "alert" : "status"}>{importNotice.text}</p>}
         <div className="team-entry-controls">
           <label>
             Search current forecast players
             <input
               type="search"
               value={search}
+              disabled={importing}
               onChange={(event) => setSearch(event.target.value)}
               placeholder="Player, club or position"
             />
@@ -355,6 +441,7 @@ export function YourTeamPage({ data }: YourTeamPageProps) {
                 role="listitem"
                 aria-label={`Add ${player.name}, ${player.position}, ${formatTeam(player.team)}`}
                 key={player.id}
+                disabled={importing}
                 onClick={() => addPlayer(player)}
               >
                 <strong>{player.name}</strong>
@@ -379,6 +466,7 @@ export function YourTeamPage({ data }: YourTeamPageProps) {
             sellingPrices={sellingPrices}
             sellingPriceInputs={sellingPriceInputs}
             roleById={roleById}
+            removingDisabled={importing}
             onSellingPrice={(player, value) => {
               setSellingPriceInputs((current) => ({ ...current, [player.id]: value }));
               const parsed = parseSellingPriceInput(value);
@@ -392,7 +480,7 @@ export function YourTeamPage({ data }: YourTeamPageProps) {
           Selling price defaults to the current official price. Correct it if FPL shows a different
           sale value; affordability uses your entered selling price plus bank.
         </p>
-        <button type="button" className="primary-action" onClick={calculate} disabled={squadErrors.length > 0 || calculating}>
+        <button type="button" className="primary-action" onClick={calculate} disabled={squadErrors.length > 0 || calculating || importing}>
           {calculating ? "Calculating…" : "Optimize lineup and transfers"}
         </button>
         {calculating && (
@@ -436,6 +524,7 @@ function PlayerTable({
   sellingPrices,
   sellingPriceInputs,
   roleById,
+  removingDisabled,
   onSellingPrice,
   onRemove,
 }: {
@@ -443,6 +532,7 @@ function PlayerTable({
   sellingPrices: Record<string, number>;
   sellingPriceInputs: Record<string, string>;
   roleById: Map<string, string>;
+  removingDisabled: boolean;
   onSellingPrice: (player: OptimizerPlayer, value: string) => void;
   onRemove: (player: OptimizerPlayer) => void;
 }) {
@@ -493,7 +583,7 @@ function PlayerTable({
               <td className="numeric" data-label="Start"><MobileInfo label="Start probability">{HELP.startProbability}</MobileInfo>{formatPercentage(row.p_start)}</td>
               <td className="numeric" data-label="At least five points"><MobileInfo label="At least five points probability">{HELP.fivePointsProbability}</MobileInfo>{formatPercentage(row.prob_points_ge_5)}</td>
               <td data-label="Optimized role"><MobileInfo label="Optimized role">{HELP.optimizedRole}</MobileInfo><span className="role-label">{roleById.get(player.id) ?? "Not optimized"}</span></td>
-              <td data-label="Action"><button type="button" onClick={() => onRemove(player)}>Remove</button></td>
+              <td data-label="Action"><button type="button" onClick={() => onRemove(player)} disabled={removingDisabled}>Remove</button></td>
             </tr>
           );
         })}</tbody>

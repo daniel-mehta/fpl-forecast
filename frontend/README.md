@@ -46,12 +46,16 @@ recommended squad is separated into the starting XI and ordered bench with total
 bank.
 
 The hash-based `#your-team` view works on the same static GitHub Pages document and uses only the
-single frozen official forecast already loaded by the dashboard. Users manually select a legal
-15-player squad, enter bank and a free-transfer limit from 0 to 15, and correct each player's
-selling price when it differs from the current official market price. The squad, selling prices,
-bank, free-transfer count and transfer-mode preference are stored only in browser `localStorage`;
-the saved record is invalidated when season, Gameweek, run ID or the frozen player identity changes.
-No squad data are transmitted.
+single frozen official forecast already loaded by the dashboard. Users can enter an FPL team ID to
+import or refresh the latest available Gameweek squad, or select players manually. The import sends
+the team ID through the free `cors.dev` relay to retrieve public FPL data; the squad is the selection
+at that Gameweek's deadline and may not reflect later transfers. Users enter bank and a free-transfer
+limit from 0 to 15, and correct each player's selling price when it differs from the current official
+market price. The squad, selling prices, bank, free-transfer count and transfer-mode preference are
+stored in browser `localStorage`; the saved record is invalidated when season, Gameweek, run ID or
+the frozen player identity changes. The team ID is stored separately so it remains available after a
+forecast change. An unavailable relay or a player missing from the forecast leaves the saved squad
+unchanged.
 
 Your Team ports the Python D2 fixed-squad lineup refinement and exact independent-appearance
 objective to TypeScript. Shared deterministic fixtures are recalculated by Python and asserted by

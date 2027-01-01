@@ -1,4 +1,5 @@
 export const YOUR_TEAM_STORAGE_KEY = "fpl-forecast:your-team:v1";
+export const YOUR_TEAM_ID_STORAGE_KEY = "fpl-forecast:team-id:v1";
 
 export interface ForecastIdentity {
   season: string;

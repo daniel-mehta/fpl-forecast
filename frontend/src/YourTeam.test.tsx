@@ -1,12 +1,16 @@
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { FrontendData } from "./data";
 import { IndependentTransferResults, TransferResults, YourTeamPage, type CombinedCalculation, type IndependentCalculation } from "./YourTeam";
 import { legalSquad, projectionPool } from "./yourTeamTestFixtures";
 import { optimizerPlayersFromProjections, optimizeFixedSquad } from "./yourTeamOptimizer";
-import { YOUR_TEAM_STORAGE_KEY } from "./yourTeamStorage";
+import { YOUR_TEAM_ID_STORAGE_KEY, YOUR_TEAM_STORAGE_KEY } from "./yourTeamStorage";
+import { importTeam } from "./yourTeamImport";
 import { recommendIndependentTransfers, type TransferOption, type TransferRecommendationResult } from "./yourTeamTransfers";
+
+vi.mock("./yourTeamImport", () => ({ importTeam: vi.fn() }));
+afterEach(() => vi.clearAllMocks());
 
 function data(overrides: Partial<FrontendData> = {}): FrontendData {
   return {
@@ -138,11 +142,97 @@ describe("Your Team page", () => {
     expect(screen.getByText("GKP 1/2")).toBeInTheDocument();
   });
 
-  it("identifies the exact season, Gameweek, run and local-only storage promise", () => {
+  it("identifies the forecast and explains how public squad imports are sent", () => {
     render(<YourTeamPage data={data()} />);
     expect(screen.getByText("2026-27, Gameweek 1")).toBeInTheDocument();
     expect(screen.getByText("run-a")).toBeInTheDocument();
-    expect(screen.getByText(/never sent anywhere/)).toBeInTheDocument();
+    expect(screen.getByText(/public FPL squad through a free third-party service/)).toBeInTheDocument();
+  });
+
+  it("imports players without overwriting entered values, and remembers the ID across forecasts", async () => {
+    const storage = memoryStorage();
+    const rows = projectionPool(1);
+    const squad = legalSquad(rows);
+    const incoming = optimizerPlayersFromProjections(rows).find((player) => player.id === "DEF_05")!;
+    const imported = squad.map((player) => player.id === "DEF_04" ? incoming : player);
+    storage.setItem(YOUR_TEAM_STORAGE_KEY, JSON.stringify({
+      schemaVersion: 1,
+      forecastIdentity: { season: "2026-27", gameweek: "1", runId: "run-a", playerIds: rows.map((row) => row.stable_player_id) },
+      playerIds: squad.map((player) => player.id),
+      sellingPrices: { ...Object.fromEntries(squad.map((player) => [player.id, player.priceTenths])), GKP_00: 54 },
+      bankTenths: 15,
+      freeTransfers: 3,
+    }));
+    const original = Object.getOwnPropertyDescriptor(window, "localStorage");
+    Object.defineProperty(window, "localStorage", { configurable: true, value: storage });
+    let finishImport!: (result: Awaited<ReturnType<typeof importTeam>>) => void;
+    vi.mocked(importTeam).mockReturnValueOnce(new Promise((resolve) => { finishImport = resolve; }));
+    const user = userEvent.setup();
+    const first = render(<YourTeamPage data={data({ projections: rows })} />);
+    const price = await screen.findByLabelText("GKP Player 0 selling price");
+    expect(price).toHaveValue("5.4");
+    await user.type(screen.getByLabelText("Search current forecast players"), "DEF Player 5");
+    await user.type(screen.getByLabelText("FPL team ID"), "5366210");
+    await user.click(screen.getByRole("button", { name: "Import / refresh squad" }));
+    expect(screen.getByLabelText("Search current forecast players")).toBeDisabled();
+    expect(within(screen.getByRole("list", { name: "Player search results" })).getByRole("listitem")).toBeDisabled();
+    await user.clear(price);
+    await user.type(price, "5.7");
+    finishImport({ gameweek: 19, players: imported });
+
+    expect(await screen.findByText("Imported the Gameweek 19 squad.")).toBeInTheDocument();
+    expect(screen.getByLabelText("Money in the bank (£m)")).toHaveValue("1.5");
+    expect(screen.getByLabelText("Free transfers")).toHaveValue("3");
+    expect(screen.getByLabelText("GKP Player 0 selling price")).toHaveValue("5.7");
+    expect(screen.getByLabelText("DEF Player 5 selling price")).toHaveValue("5.0");
+    expect(screen.queryByRole("rowheader", { name: "DEF Player 4" })).not.toBeInTheDocument();
+    expect(storage.getItem(YOUR_TEAM_ID_STORAGE_KEY)).toBe("5366210");
+    await waitFor(() => expect(JSON.parse(storage.getItem(YOUR_TEAM_STORAGE_KEY)!).sellingPrices.GKP_00).toBe(57));
+
+    first.unmount();
+    render(<YourTeamPage data={data({
+      projections: rows,
+      status: { state: "SUCCEEDED", target_season: "2026-27", target_gameweek: 1, run_id: "run-b" },
+      manifest: { target_season: "2026-27", target_gameweek: 1, run_id: "run-b" },
+    })} />);
+    expect(screen.getByLabelText("FPL team ID")).toHaveValue("5366210");
+    expect(screen.getByLabelText("Money in the bank (£m)")).toHaveValue("0.0");
+    expect(importTeam).toHaveBeenCalledTimes(1);
+    await user.click(screen.getByRole("button", { name: "Reset Your Team" }));
+    expect(storage.getItem(YOUR_TEAM_ID_STORAGE_KEY)).toBeNull();
+    if (original) Object.defineProperty(window, "localStorage", original);
+  });
+
+  it("leaves the current squad and inputs in place when an import fails", async () => {
+    vi.mocked(importTeam).mockRejectedValueOnce(new Error("Could not reach FPL. Please try again."));
+    const user = userEvent.setup();
+    render(<YourTeamPage data={data()} />);
+    await user.type(screen.getByLabelText("Search current forecast players"), "GKP Player 0");
+    await user.click(within(screen.getByRole("list", { name: "Player search results" })).getByRole("listitem"));
+    await user.clear(screen.getByLabelText("Money in the bank (£m)"));
+    await user.type(screen.getByLabelText("Money in the bank (£m)"), "1.5");
+    await user.type(screen.getByLabelText("FPL team ID"), "5366210");
+    await user.click(screen.getByRole("button", { name: "Import / refresh squad" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("Could not reach FPL");
+    expect(screen.getByRole("rowheader", { name: "GKP Player 0" })).toBeInTheDocument();
+    expect(screen.getByLabelText("Money in the bank (£m)")).toHaveValue("1.5");
+  });
+
+  it("does not save an import that finishes after leaving Your Team", async () => {
+    const storage = memoryStorage();
+    const original = Object.getOwnPropertyDescriptor(window, "localStorage");
+    Object.defineProperty(window, "localStorage", { configurable: true, value: storage });
+    let finishImport!: (result: Awaited<ReturnType<typeof importTeam>>) => void;
+    vi.mocked(importTeam).mockReturnValueOnce(new Promise((resolve) => { finishImport = resolve; }));
+    const user = userEvent.setup();
+    const page = render(<YourTeamPage data={data()} />);
+    await user.type(screen.getByLabelText("FPL team ID"), "5366210");
+    await user.click(screen.getByRole("button", { name: "Import / refresh squad" }));
+    page.unmount();
+    await act(async () => finishImport({ gameweek: 19, players: legalSquad(projectionPool(1)) }));
+    expect(storage.getItem(YOUR_TEAM_ID_STORAGE_KEY)).toBeNull();
+    if (original) Object.defineProperty(window, "localStorage", original);
   });
 
   it("persists a free-transfer count of 15", async () => {
@@ -204,6 +294,14 @@ describe("Your Team page", () => {
     await user.click(trigger);
     expect(await screen.findByRole("tooltip")).toBeInTheDocument();
     expect(trigger).toHaveAttribute("aria-describedby");
+  });
+
+  it("explains where to find the FPL team ID", async () => {
+    const user = userEvent.setup();
+    render(<YourTeamPage data={data()} />);
+    await user.click(screen.getByRole("button", { name: "More information about FPL team ID" }));
+    expect(screen.getByRole("tooltip")).toHaveTextContent("Points page");
+    expect(screen.getByRole("tooltip")).toHaveTextContent("number in the page URL after /entry/");
   });
 
   it("allows a bank amount to be replaced naturally and persists it in tenths", async () => {

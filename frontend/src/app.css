@@ -1026,7 +1026,10 @@ footer {
   background: #087f5b;
 }
 
-.primary-action:disabled {
+.primary-action:disabled,
+.secondary-action:disabled,
+.player-search-results button:disabled,
+.your-team-table button:disabled {
   cursor: not-allowed;
   opacity: 0.5;
 }
@@ -1044,6 +1047,21 @@ footer {
   gap: 14px;
 }
 
+.team-import {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 10px;
+}
+
+.team-import-field {
+  flex: 0 1 220px;
+}
+
+.team-import + .field-help {
+  margin-bottom: 18px;
+}
+
 .team-entry-controls label,
 .team-entry-field {
   display: grid;
@@ -1059,6 +1077,7 @@ footer {
   gap: 3px;
 }
 
+.team-import input,
 .team-entry-controls input,
 .your-team-table input {
   width: 100%;
