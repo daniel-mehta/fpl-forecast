@@ -312,7 +312,7 @@ export function YourTeamPage({ data }: YourTeamPageProps) {
               inputMode="numeric"
               value={freeTransfersInput}
               aria-invalid={freeTransfersInputError ? "true" : undefined}
-              aria-describedby={freeTransfersInputError ? "your-team-free-transfers-help your-team-free-transfers-error" : "your-team-free-transfers-help"}
+              aria-describedby={freeTransfersInputError ? "your-team-free-transfers-error" : undefined}
               onChange={(event) => {
                 const value = event.target.value;
                 setFreeTransfersInput(value);
@@ -324,9 +324,6 @@ export function YourTeamPage({ data }: YourTeamPageProps) {
             {freeTransfersInputError && <span className="field-error" id="your-team-free-transfers-error" role="alert">{freeTransfersInputError}</span>}
           </div>
         </div>
-        <p className="field-help" id="your-team-free-transfers-help">
-          For Wildcard or Free Hit planning, enter up to 15 and combine recommendations. Chip rules and future free transfers are not modeled.
-        </p>
         <div className="transfer-mode-control">
           <label>
             <input

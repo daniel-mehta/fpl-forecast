@@ -301,7 +301,6 @@ describe("Your Team page", () => {
     await user.clear(freeTransfers);
     await user.type(freeTransfers, "6");
     expect(freeTransfers).not.toHaveAttribute("aria-invalid");
-    expect(freeTransfers).toHaveAccessibleDescription(/Wildcard or Free Hit planning/);
   });
 
   it.each([false, true])("calculates with a saved limit of 15 in combined mode: %s", async (combined) => {
