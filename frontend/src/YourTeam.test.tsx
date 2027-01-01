@@ -128,7 +128,8 @@ describe("Your Team page", () => {
     await user.click(within(results).getByRole("listitem"));
     const row = screen.getByRole("rowheader", { name: "GKP Player 0" }).closest("tr")!;
     expect(within(row).getByText("ARS (H)")).toBeInTheDocument();
-    expect(within(row).getByLabelText("GKP Player 0 selling price")).toHaveValue(4.5);
+    expect(within(row).getByLabelText("GKP Player 0 selling price")).toHaveValue("4.5");
+    expect(within(row).getByLabelText("GKP Player 0 selling price")).toHaveAttribute("type", "text");
     expect(row.querySelector('[data-label="Expected points"]')).toBeInTheDocument();
     expect(row.querySelector('[data-label="Expected minutes"]')).toBeInTheDocument();
     expect(row.querySelector('[data-label="Appearance"]')).toBeInTheDocument();
@@ -221,6 +222,49 @@ describe("Your Team page", () => {
     await waitFor(() => expect(JSON.parse(storage.getItem(YOUR_TEAM_STORAGE_KEY) ?? "{}").bankTenths).toBe(15));
     if (original) Object.defineProperty(window, "localStorage", original);
   });
+
+  it("accepts typed selling prices, persists valid values, and blocks invalid drafts", async () => {
+    const storage = memoryStorage();
+    const rows = projectionPool(1);
+    const squad = legalSquad(rows);
+    storage.setItem(YOUR_TEAM_STORAGE_KEY, JSON.stringify({
+      schemaVersion: 1,
+      forecastIdentity: { season: "2026-27", gameweek: "1", runId: "run-a", playerIds: rows.map((row) => row.stable_player_id) },
+      playerIds: squad.map((player) => player.id),
+      sellingPrices: Object.fromEntries(squad.map((player) => [player.id, player.priceTenths])),
+      bankTenths: 0,
+      freeTransfers: 1,
+    }));
+    const original = Object.getOwnPropertyDescriptor(window, "localStorage");
+    Object.defineProperty(window, "localStorage", { configurable: true, value: storage });
+    const user = userEvent.setup();
+    const first = render(<YourTeamPage data={data({ projections: rows })} />);
+    const price = await screen.findByLabelText("GKP Player 0 selling price");
+
+    await user.clear(price);
+    await user.type(price, "5.4");
+    expect(price).toHaveValue("5.4");
+    expect(price).not.toHaveAttribute("aria-invalid");
+    await waitFor(() => expect(JSON.parse(storage.getItem(YOUR_TEAM_STORAGE_KEY)!).sellingPrices.GKP_00).toBe(54));
+
+    for (const invalid of ["", "text", "0", "-1", "5.55"]) {
+      fireEvent.change(price, { target: { value: invalid } });
+      expect(price).toHaveValue(invalid);
+      expect(price).toHaveAttribute("aria-invalid", "true");
+      expect(price).toHaveAccessibleDescription("Enter a positive selling price in £0.1m increments.");
+      fireEvent.click(screen.getByRole("button", { name: "Optimize lineup and transfers" }));
+      expect(screen.queryByRole("heading", { name: "Optimized lineup" })).not.toBeInTheDocument();
+    }
+
+    await user.clear(price);
+    await user.type(price, "5.4");
+    await user.click(screen.getByRole("button", { name: "Optimize lineup and transfers" }));
+    await waitFor(() => expect(screen.getByRole("heading", { name: "Optimized lineup" })).toBeInTheDocument(), { timeout: 10_000 });
+    first.unmount();
+    render(<YourTeamPage data={data({ projections: rows })} />);
+    await waitFor(() => expect(screen.getByLabelText("GKP Player 0 selling price")).toHaveValue("5.4"));
+    if (original) Object.defineProperty(window, "localStorage", original);
+  }, 15_000);
 
   it.each(["", "-1", "not money", "1.55"])("keeps an invalid bank draft visible and blocks calculation: %s", async (value) => {
     const user = userEvent.setup();

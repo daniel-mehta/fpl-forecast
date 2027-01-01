@@ -56,6 +56,7 @@ export function YourTeamPage({ data }: YourTeamPageProps) {
   const identity = contract.identity;
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [sellingPrices, setSellingPrices] = useState<Record<string, number>>({});
+  const [sellingPriceInputs, setSellingPriceInputs] = useState<Record<string, string>>({});
   const [bankTenths, setBankTenths] = useState(0);
   const [bankInput, setBankInput] = useState("0.0");
   const [freeTransfers, setFreeTransfers] = useState(1);
@@ -74,6 +75,9 @@ export function YourTeamPage({ data }: YourTeamPageProps) {
     if (saved) {
       setSelectedIds(saved.playerIds);
       setSellingPrices(saved.sellingPrices);
+      setSellingPriceInputs(Object.fromEntries(
+        Object.entries(saved.sellingPrices).map(([id, price]) => [id, formatBankInput(price)]),
+      ));
       setBankTenths(saved.bankTenths);
       setBankInput(formatBankInput(saved.bankTenths));
       setFreeTransfers(saved.freeTransfers);
@@ -142,6 +146,7 @@ export function YourTeamPage({ data }: YourTeamPageProps) {
     }
     setSelectedIds((current) => [...current, player.id]);
     setSellingPrices((current) => ({ ...current, [player.id]: player.priceTenths }));
+    setSellingPriceInputs((current) => ({ ...current, [player.id]: formatBankInput(player.priceTenths) }));
     setSearch("");
     invalidateCalculation();
   }
@@ -149,6 +154,11 @@ export function YourTeamPage({ data }: YourTeamPageProps) {
   function removePlayer(player: OptimizerPlayer) {
     setSelectedIds((current) => current.filter((id) => id !== player.id));
     setSellingPrices((current) => {
+      const next = { ...current };
+      delete next[player.id];
+      return next;
+    });
+    setSellingPriceInputs((current) => {
       const next = { ...current };
       delete next[player.id];
       return next;
@@ -161,6 +171,10 @@ export function YourTeamPage({ data }: YourTeamPageProps) {
       ...squadErrors,
       ...(bankInputError ? [bankInputError] : []),
       ...(freeTransfersInputError ? [freeTransfersInputError] : []),
+      ...selected.flatMap((player) => {
+        const error = validateSellingPriceInput(sellingPriceInputs[player.id] ?? formatBankInput(sellingPrices[player.id] ?? player.priceTenths));
+        return error ? [`${player.name}: ${error}`] : [];
+      }),
       ...validateMoneyAndTransfers(selected, sellingPrices, bankTenths, freeTransfers),
     ];
     if (inputErrors.length) {
@@ -210,6 +224,7 @@ export function YourTeamPage({ data }: YourTeamPageProps) {
     if (storage) resetYourTeam(storage);
     setSelectedIds([]);
     setSellingPrices({});
+    setSellingPriceInputs({});
     setBankTenths(0);
     setBankInput("0.0");
     setFreeTransfers(1);
@@ -365,9 +380,12 @@ export function YourTeamPage({ data }: YourTeamPageProps) {
           <PlayerTable
             players={selected}
             sellingPrices={sellingPrices}
+            sellingPriceInputs={sellingPriceInputs}
             roleById={roleById}
             onSellingPrice={(player, value) => {
-              setSellingPrices((current) => ({ ...current, [player.id]: Math.round(value * 10) }));
+              setSellingPriceInputs((current) => ({ ...current, [player.id]: value }));
+              const parsed = parseSellingPriceInput(value);
+              if (parsed !== null) setSellingPrices((current) => ({ ...current, [player.id]: parsed }));
               invalidateCalculation();
             }}
             onRemove={removePlayer}
@@ -419,14 +437,16 @@ export function YourTeamPage({ data }: YourTeamPageProps) {
 function PlayerTable({
   players,
   sellingPrices,
+  sellingPriceInputs,
   roleById,
   onSellingPrice,
   onRemove,
 }: {
   players: OptimizerPlayer[];
   sellingPrices: Record<string, number>;
+  sellingPriceInputs: Record<string, string>;
   roleById: Map<string, string>;
-  onSellingPrice: (player: OptimizerPlayer, value: number) => void;
+  onSellingPrice: (player: OptimizerPlayer, value: string) => void;
   onRemove: (player: OptimizerPlayer) => void;
 }) {
   return (
@@ -443,8 +463,11 @@ function PlayerTable({
           <th><InformationLabel label="Optimized role">{HELP.optimizedRole}</InformationLabel></th>
           <th><span className="visually-hidden">Action</span></th>
         </tr></thead>
-        <tbody>{players.map((player) => {
+        <tbody>{players.map((player, index) => {
           const row = player.projection;
+          const sellingPriceInput = sellingPriceInputs[player.id] ?? formatBankInput(sellingPrices[player.id] ?? player.priceTenths);
+          const sellingPriceError = validateSellingPriceInput(sellingPriceInput);
+          const sellingPriceErrorId = `selling-price-error-${index}`;
           return (
             <tr key={player.id}>
               <th scope="row" data-label="Player">{player.name}</th>
@@ -452,7 +475,21 @@ function PlayerTable({
               <td data-label="Position">{player.position}</td>
               <td data-label="Opponent">{row.opponent_display || "No fixture"}</td>
               <td className="numeric" data-label="Official price">{formatPrice(player.priceTenths)}</td>
-              <td data-label="Selling price"><MobileInfo label="Selling price">{HELP.sellingPrice}</MobileInfo><input aria-label={`${player.name} selling price`} type="number" min="0" step="0.1" value={((sellingPrices[player.id] ?? player.priceTenths) / 10).toFixed(1)} onChange={(event) => onSellingPrice(player, Number(event.target.value))} /></td>
+              <td data-label="Selling price">
+                <MobileInfo label="Selling price">{HELP.sellingPrice}</MobileInfo>
+                <span className="selling-price-entry">
+                  <input
+                    aria-label={`${player.name} selling price`}
+                    type="text"
+                    inputMode="decimal"
+                    value={sellingPriceInput}
+                    aria-invalid={sellingPriceError ? "true" : undefined}
+                    aria-describedby={sellingPriceError ? sellingPriceErrorId : undefined}
+                    onChange={(event) => onSellingPrice(player, event.target.value)}
+                  />
+                  {sellingPriceError && <span className="field-error" id={sellingPriceErrorId} role="alert">{sellingPriceError}</span>}
+                </span>
+              </td>
               <td className="numeric" data-label="Expected points"><MobileInfo label="Expected points">{HELP.expectedPoints}</MobileInfo>{formatNumber(row.expected_points)}</td>
               <td className="numeric" data-label="Expected minutes"><MobileInfo label="Expected minutes">{HELP.expectedMinutes}</MobileInfo>{formatNumber(row.expected_minutes, 1)}</td>
               <td className="numeric" data-label="Appearance"><MobileInfo label="Appearance probability">{HELP.appearanceProbability}</MobileInfo>{formatPercentage(row.p_appearance)}</td>
@@ -740,6 +777,15 @@ function parseBankInput(value: string): number | null {
 function validateBankInput(value: string): string | null {
   if (value === "") return "Enter a non-negative bank amount in £0.1m increments.";
   return parseBankInput(value) === null ? "Bank must be a non-negative amount in £0.1m increments." : null;
+}
+
+function parseSellingPriceInput(value: string): number | null {
+  const priceTenths = parseBankInput(value);
+  return priceTenths !== null && priceTenths > 0 ? priceTenths : null;
+}
+
+function validateSellingPriceInput(value: string): string | null {
+  return parseSellingPriceInput(value) === null ? "Enter a positive selling price in £0.1m increments." : null;
 }
 
 function formatFreeTransfersInput(freeTransfers: number): string {

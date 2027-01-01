@@ -298,6 +298,8 @@ h3 {
   line-height: 1.45;
   text-align: left;
   text-transform: none;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .notice {
@@ -1111,6 +1113,24 @@ footer {
 
 .your-team-table input {
   width: 82px;
+}
+
+.your-team-table input[aria-invalid="true"] {
+  border-color: #a33a32;
+}
+
+.selling-price-entry {
+  display: inline-grid;
+  gap: 4px;
+  text-align: left;
+}
+
+.selling-price-entry .field-error {
+  max-width: 160px;
+  margin: 0;
+  padding: 6px 8px;
+  font-size: 0.72rem;
+  white-space: normal;
 }
 
 .mobile-metric-help {
