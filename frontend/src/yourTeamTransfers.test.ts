@@ -54,6 +54,31 @@ function replacementPlan(
 }
 
 describe("combined transfer recommendations", () => {
+  it("accepts an allowance of 15 and can replace the entire squad with an official-sized pool", () => {
+    const input = setup(137);
+    const owned = new Set(input.squad.map((player) => player.id));
+    const pool = input.pool.slice(0, 561).map((player) => owned.has(player.id) ? player : {
+      ...player,
+      expectedPoints: 20,
+      conditionalPoints: 20 / 0.9,
+      appearanceProbability: 0.9,
+      priceTenths: 45,
+    });
+    const result = recommendTransfers({ ...input, pool, bankTenths: 30, freeTransfers: 15 });
+    expect(pool).toHaveLength(561);
+    expect(result.transfersUsed).toBe(15);
+    expect(result.searchedDepths).toEqual(Array.from({ length: 16 }, (_, depth) => depth));
+    expect(result.pointsHit).toBe(0);
+    expect(validateSquad(applyPrimaryTransfers(input.squad, result.primaryTransfers))).toEqual([]);
+    expect(result.bankRemainingTenths).toBeGreaterThanOrEqual(0);
+  }, 60_000);
+
+  it("rejects a transfer allowance greater than the squad size", () => {
+    const input = setup();
+    expect(() => recommendTransfers({ ...input, bankTenths: 30, freeTransfers: 16 }))
+      .toThrow("Free transfers must be a whole number from 0 to 15.");
+  });
+
   it("uses distinct outgoing and incoming players for five free transfers", () => {
     const input = setup();
     const result = recommendTransfers({ ...input, pool: withStrongReplacements(input), bankTenths: 30, freeTransfers: 5 });
@@ -275,6 +300,25 @@ describe("combined transfer recommendations", () => {
 });
 
 describe("independent transfer recommendations", () => {
+  it("accepts 15 and can return more than five independent groups", () => {
+    const input = setup();
+    const result = recommendIndependentTransfers({
+      ...input,
+      pool: withStrongReplacements(input),
+      bankTenths: 30,
+      freeTransfers: 15,
+    });
+    expect(result.groups.length).toBeGreaterThan(5);
+    expect(result.groups.length).toBeLessThanOrEqual(15);
+    expect(result.groups.flatMap((group) => group.options).every((option) => option.pointsHit === 0)).toBe(true);
+  }, 30_000);
+
+  it("rejects a transfer allowance greater than the squad size", () => {
+    const input = setup();
+    expect(() => recommendIndependentTransfers({ ...input, bankTenths: 30, freeTransfers: 16 }))
+      .toThrow("Free transfers must be a whole number from 0 to 15.");
+  });
+
   it("returns up to five distinct outgoing groups with at most three positive exact options", () => {
     const input = setup(3);
     const result = recommendIndependentTransfers({

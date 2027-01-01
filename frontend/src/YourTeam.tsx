@@ -11,6 +11,8 @@ import {
 } from "./yourTeamOptimizer";
 import {
   changedRoleSummary,
+  MAX_FREE_TRANSFERS,
+  ORDINARY_FREE_TRANSFER_CAP,
   recommendIndependentTransfers,
   recommendTransfers,
   type IndependentTransferRecommendationResult,
@@ -295,7 +297,7 @@ export function YourTeamPage({ data }: YourTeamPageProps) {
               inputMode="numeric"
               value={freeTransfersInput}
               aria-invalid={freeTransfersInputError ? "true" : undefined}
-              aria-describedby={freeTransfersInputError ? "your-team-free-transfers-error" : undefined}
+              aria-describedby={freeTransfersInputError ? "your-team-free-transfers-help your-team-free-transfers-error" : "your-team-free-transfers-help"}
               onChange={(event) => {
                 const value = event.target.value;
                 setFreeTransfersInput(value);
@@ -307,6 +309,9 @@ export function YourTeamPage({ data }: YourTeamPageProps) {
             {freeTransfersInputError && <span className="field-error" id="your-team-free-transfers-error" role="alert">{freeTransfersInputError}</span>}
           </div>
         </div>
+        <p className="field-help" id="your-team-free-transfers-help">
+          For Wildcard or Free Hit planning, enter up to 15 and combine recommendations. Chip rules and future free transfers are not modeled.
+        </p>
         <div className="transfer-mode-control">
           <label>
             <input
@@ -401,8 +406,9 @@ export function YourTeamPage({ data }: YourTeamPageProps) {
           frozen forecast. It evaluates ordinary autosubs and captain fallback across 32,768
           independent appearance states. Transfer plans may use up to the entered number of free
           transfers. Independent suggestions are separate one-transfer comparisons; combined plans
-          may connect several moves. Both cover this Gameweek only. It does not regenerate forecasts, plan future
-          Gameweeks, or model chips, wildcards or Free Hit.
+          may connect several moves. Both cover this Gameweek only. A higher limit can help explore
+          a Wildcard or Free Hit squad, but chip activation, Free Hit reversion and future free-transfer
+          balances are not modeled. It does not regenerate forecasts or plan future Gameweeks.
         </p>
         <p>Projections and recommendations are estimates, not guarantees.</p>
       </section>
@@ -577,12 +583,17 @@ export function TransferResults({ calculation }: { calculation: CombinedCalculat
           <strong>No transfer recommended.</strong>{" "}
           {transfers.freeTransfersAvailable === 0
             ? "No paid move has a positive net expected-points improvement after the four-point hit."
-            : `Use 0 of ${transfers.freeTransfersAvailable} free transfers and roll ${transfers.freeTransfersRolled}.`}
+            : transferUsageText(transfers)}
         </div>
       ) : (
         <>
           <div className="transfer-plan-decision" role="status">
-            <strong>{transferUsageText(transfers)} <InfoTooltip label="Rolled free transfers">{HELP.rolledTransfers}</InfoTooltip></strong>
+            <strong>
+              {transferUsageText(transfers)}{" "}
+              {transfers.freeTransfersAvailable > ORDINARY_FREE_TRANSFER_CAP
+                ? <InfoTooltip label="Unused transfer allowance">{HELP.unusedTransferAllowance}</InfoTooltip>
+                : <InfoTooltip label="Rolled free transfers">{HELP.rolledTransfers}</InfoTooltip>}
+            </strong>
             <span>The first replacement in each group forms the primary combined plan <InfoTooltip label="Primary option">{HELP.primaryOption}</InfoTooltip>.</span>
           </div>
           <dl className="transfer-plan-summary" aria-label="Primary transfer plan summary">
@@ -643,6 +654,9 @@ export function TransferResults({ calculation }: { calculation: CombinedCalculat
 
 function transferUsageText(transfers: TransferRecommendationResult): string {
   if (transfers.freeTransfersAvailable === 0) return "Make 1 paid transfer after a four-point hit.";
+  if (transfers.freeTransfersAvailable > ORDINARY_FREE_TRANSFER_CAP) {
+    return `Use ${transfers.transfersUsed} of ${transfers.freeTransfersAvailable} allowed transfers; ${transfers.freeTransfersRolled} unused.`;
+  }
   if (transfers.freeTransfersRolled === 0) {
     return `Use all ${transfers.transfersUsed} available free transfer${transfers.transfersUsed === 1 ? "" : "s"}.`;
   }
@@ -659,8 +673,8 @@ function TransferMetric({ label, help, value }: { label: string; help: string; v
 
 const HELP = {
   bank: "Money left in your FPL budget before any suggested transfer.",
-  freeTransfersIndependent: "The maximum number of separate outgoing-player suggestion groups to show. Each suggestion uses one free transfer.",
-  freeTransfersCombined: "The maximum number of connected transfers the planner may use. It can recommend fewer and roll the rest.",
+  freeTransfersIndependent: "The maximum number of separate outgoing-player suggestion groups to show. Each suggestion uses one transfer.",
+  freeTransfersCombined: "The maximum number of connected transfers the planner may use. It can recommend fewer than the entered limit.",
   sellingPrice: "The amount FPL gives you when this player is sold. Edit it if it differs from the current market price.",
   combineRecommendations: "Off compares separate single transfers. On builds one connected plan where moves can fund or enable each other.",
   expectedPoints: "Forecast points for the Gameweek, including the chance the player does not appear.",
@@ -687,6 +701,7 @@ const HELP = {
   independentRecommendation: "A single transfer evaluated from your unchanged squad, without sharing money or club slots with other suggestions.",
   combinedPlan: "A connected set of transfers evaluated together, allowing one move to fund or enable another.",
   rolledTransfers: "Available free transfers the plan recommends not using this Gameweek.",
+  unusedTransferAllowance: "The entered limit minus the number of transfers in the plan. Chip effects on future free transfers are not modeled.",
 } as const;
 
 function optimizedRoles(result: FixedSquadResult): Map<string, string> {
@@ -707,7 +722,7 @@ function validateMoneyAndTransfers(
 ): string[] {
   const errors: string[] = [];
   if (!Number.isInteger(bankTenths) || bankTenths < 0) errors.push("Bank must be a non-negative amount in £0.1m increments.");
-  if (!Number.isInteger(freeTransfers) || freeTransfers < 0 || freeTransfers > 5) errors.push("Free transfers must be a whole number from 0 to 5.");
+  if (!Number.isInteger(freeTransfers) || freeTransfers < 0 || freeTransfers > MAX_FREE_TRANSFERS) errors.push(`Free transfers must be a whole number from 0 to ${MAX_FREE_TRANSFERS}.`);
   for (const player of players) if (!Number.isInteger(sellingPrices[player.id]) || sellingPrices[player.id] <= 0) errors.push(`Enter a valid selling price for ${player.name}.`);
   return errors;
 }
@@ -734,12 +749,12 @@ function formatFreeTransfersInput(freeTransfers: number): string {
 function parseFreeTransfersInput(value: string): number | null {
   if (!/^\d+$/.test(value)) return null;
   const freeTransfers = Number(value);
-  return Number.isSafeInteger(freeTransfers) && freeTransfers >= 0 && freeTransfers <= 5 ? freeTransfers : null;
+  return Number.isSafeInteger(freeTransfers) && freeTransfers >= 0 && freeTransfers <= MAX_FREE_TRANSFERS ? freeTransfers : null;
 }
 
 function validateFreeTransfersInput(value: string): string | null {
-  if (value === "") return "Enter a whole number of free transfers from 0 to 5.";
-  return parseFreeTransfersInput(value) === null ? "Free transfers must be a whole number from 0 to 5." : null;
+  if (value === "") return `Enter a whole number of free transfers from 0 to ${MAX_FREE_TRANSFERS}.`;
+  return parseFreeTransfersInput(value) === null ? `Free transfers must be a whole number from 0 to ${MAX_FREE_TRANSFERS}.` : null;
 }
 
 function validateContract(data: FrontendData): { valid: boolean; error: string; players: OptimizerPlayer[]; identity: ForecastIdentity | null } {

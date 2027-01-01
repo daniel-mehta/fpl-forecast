@@ -144,18 +144,19 @@ describe("Your Team page", () => {
     expect(screen.getByText(/never sent anywhere/)).toBeInTheDocument();
   });
 
-  it("persists the entered free-transfer count", async () => {
+  it("persists a free-transfer count of 15", async () => {
     const storage = memoryStorage();
     const original = Object.getOwnPropertyDescriptor(window, "localStorage");
     Object.defineProperty(window, "localStorage", { configurable: true, value: storage });
     const user = userEvent.setup();
     const first = render(<YourTeamPage data={data()} />);
     await user.clear(screen.getByLabelText("Free transfers"));
-    await user.type(screen.getByLabelText("Free transfers"), "5");
+    await user.type(screen.getByLabelText("Free transfers"), "15");
+    expect(screen.getByLabelText("Free transfers")).not.toHaveAttribute("aria-invalid");
     await waitFor(() => expect(storage.length).toBe(1));
     first.unmount();
     render(<YourTeamPage data={data()} />);
-    await waitFor(() => expect(screen.getByLabelText("Free transfers")).toHaveValue("5"));
+    await waitFor(() => expect(screen.getByLabelText("Free transfers")).toHaveValue("15"));
     if (original) Object.defineProperty(window, "localStorage", original);
   });
 
@@ -235,7 +236,7 @@ describe("Your Team page", () => {
     expect(screen.queryByRole("heading", { name: "Optimized lineup" })).not.toBeInTheDocument();
   });
 
-  it.each(["", "-1", "not a number", "1.5", "6"])("keeps an invalid free-transfer draft visible and blocks calculation: %s", async (value) => {
+  it.each(["", "-1", "not a number", "1.5", "16"])("keeps an invalid free-transfer draft visible and blocks calculation: %s", async (value) => {
     const user = userEvent.setup();
     render(<YourTeamPage data={data()} />);
     const freeTransfers = screen.getByLabelText("Free transfers");
@@ -248,6 +249,42 @@ describe("Your Team page", () => {
     await user.click(screen.getByRole("button", { name: "Optimize lineup and transfers" }));
     expect(screen.queryByRole("heading", { name: "Optimized lineup" })).not.toBeInTheDocument();
   });
+
+  it("accepts a transfer allowance between five and fifteen", async () => {
+    const user = userEvent.setup();
+    render(<YourTeamPage data={data()} />);
+    const freeTransfers = screen.getByLabelText("Free transfers");
+    await user.clear(freeTransfers);
+    await user.type(freeTransfers, "6");
+    expect(freeTransfers).not.toHaveAttribute("aria-invalid");
+    expect(freeTransfers).toHaveAccessibleDescription(/Wildcard or Free Hit planning/);
+  });
+
+  it.each([false, true])("calculates with a saved limit of 15 in combined mode: %s", async (combined) => {
+    const storage = memoryStorage();
+    const rows = projectionPool(1);
+    const squad = legalSquad(rows);
+    storage.setItem(YOUR_TEAM_STORAGE_KEY, JSON.stringify({
+      schemaVersion: 1,
+      forecastIdentity: { season: "2026-27", gameweek: "1", runId: "run-a", playerIds: rows.map((row) => row.stable_player_id) },
+      playerIds: squad.map((player) => player.id),
+      sellingPrices: Object.fromEntries(squad.map((player) => [player.id, player.priceTenths])),
+      bankTenths: 0,
+      freeTransfers: 15,
+      combineRecommendations: combined,
+    }));
+    const original = Object.getOwnPropertyDescriptor(window, "localStorage");
+    Object.defineProperty(window, "localStorage", { configurable: true, value: storage });
+    const user = userEvent.setup();
+    render(<YourTeamPage data={data({ projections: rows })} />);
+    await waitFor(() => expect(screen.getByLabelText("Free transfers")).toHaveValue("15"));
+    expect(screen.getByRole("checkbox", { name: "Combine recommendations into one plan" })).toHaveProperty("checked", combined);
+
+    await user.click(screen.getByRole("button", { name: "Optimize lineup and transfers" }));
+    await waitFor(() => expect(screen.getByRole("heading", { name: "Transfer recommendations" })).toBeInTheDocument(), { timeout: 10_000 });
+    expect(screen.queryByText(/Calculation failed/)).not.toBeInTheDocument();
+    if (original) Object.defineProperty(window, "localStorage", original);
+  }, 15_000);
 
   it("paints a calculating state before running exact optimization", async () => {
     const storage = memoryStorage();
@@ -336,5 +373,21 @@ describe("Your Team page", () => {
     expect(screen.getByRole("heading", { name: "GKP Player 1 out" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "DEF Player 4 out" })).toBeInTheDocument();
     expect(screen.getByRole("note")).toHaveTextContent("bounded-shortlist plan");
+  });
+
+  it("describes unused chip-planning allowance without claiming it will roll over", () => {
+    const calculation = combinedCalculation();
+    calculation.transfers.freeTransfersAvailable = 15;
+    calculation.transfers.freeTransfersRolled = 13;
+    const { rerender } = render(<TransferResults calculation={calculation} />);
+    expect(screen.getByText("Use 2 of 15 allowed transfers; 13 unused.")).toBeInTheDocument();
+    expect(screen.queryByText(/roll 13/i)).not.toBeInTheDocument();
+
+    calculation.transfers.recommendNoTransfer = true;
+    calculation.transfers.transfersUsed = 0;
+    calculation.transfers.freeTransfersRolled = 15;
+    rerender(<TransferResults calculation={calculation} />);
+    expect(screen.getByText("Use 0 of 15 allowed transfers; 15 unused.")).toBeInTheDocument();
+    expect(screen.queryByText(/roll 15/i)).not.toBeInTheDocument();
   });
 });

@@ -246,10 +246,11 @@ each outgoing-player group is a separate exact one-transfer comparison against t
 using the original bank and club composition. Users may instead select a combined plan, where the
 entered free-transfer count is the maximum connected number of moves and up to two alternatives per
 outgoing player are evaluated with every other primary choice fixed. Combined search uses entered
-selling prices and the evolving bank, rolls unused free transfers, and searches every permitted
-depth so a temporary downgrade may fund a stronger later upgrade. Either mode recommends a paid
-move only when its improvement exceeds the four-point hit. Both optimize only the currently
-published Gameweek; projections are estimates rather than guarantees.
+selling prices and the evolving bank, and searches every permitted depth so a temporary downgrade
+may fund a stronger later upgrade. The limit can be set as high as 15 to explore a Wildcard or Free
+Hit squad; chip activation, Free Hit reversion and future free-transfer balances are not modeled.
+Either mode recommends a paid move only when its improvement exceeds the four-point hit. Both
+optimize only the currently published Gameweek; projections are estimates rather than guarantees.
 
 `Frontend CI` validates frontend changes with lint and a production build. `Deploy frontend to
 GitHub Pages` automatically deploys qualifying frontend-only pushes to `main`, or can be selected

@@ -1,6 +1,7 @@
 import {
   optimizeInheritedCombinedFixedSquad,
   optimizeInheritedFixedSquad,
+  POSITION_QUOTAS,
   type FixedSquadResult,
   type LineupDecision,
   type OptimizerPlayer,
@@ -85,6 +86,8 @@ interface EvaluatedPlan extends PlanState {
 }
 
 export const INCOMING_SHORTLIST_PER_OUTGOING = 6;
+export const MAX_FREE_TRANSFERS = Object.values(POSITION_QUOTAS).reduce((total, count) => total + count, 0);
+export const ORDINARY_FREE_TRANSFER_CAP = 5;
 export const TRANSFER_BEAM_WIDTH = 120;
 export const REPLACEMENT_OPTIONS_LIMIT = 3;
 export const SINGLE_PLAN_EXACT_LIMIT = 5;
@@ -365,8 +368,8 @@ function validateInputs(
   if (!Number.isInteger(bankTenths) || bankTenths < 0) {
     throw new Error("Bank must be a non-negative £0.1m amount.");
   }
-  if (!Number.isInteger(freeTransfers) || freeTransfers < 0 || freeTransfers > 5) {
-    throw new Error("Free transfers must be a whole number from 0 to 5.");
+  if (!Number.isInteger(freeTransfers) || freeTransfers < 0 || freeTransfers > MAX_FREE_TRANSFERS) {
+    throw new Error(`Free transfers must be a whole number from 0 to ${MAX_FREE_TRANSFERS}.`);
   }
   for (const player of squad) {
     const sellingPrice = sellingPrices[player.id];
@@ -438,6 +441,25 @@ function buildPlanShortlists(
     // Preserve strong legal states while retaining some temporarily over-budget or over-club-limit
     // states that a later outgoing transfer can repair.
     const nextBeam = new Map<string, PlanState>();
+    if (maximumTransfers > ORDINARY_FREE_TRANSFER_CAP) {
+      // Outgoing IDs are expanded in ascending order. Reserve states ending at each ID so that
+      // strong early gains from late IDs are less likely to block paths to larger depths.
+      const legalEndingIds = new Set<string>();
+      for (const state of legal) {
+        const id = state.transfers.at(-1)!.playerOut.id;
+        if (legalEndingIds.has(id)) continue;
+        legalEndingIds.add(id);
+        nextBeam.set(state.key, state);
+      }
+      const endingCounts = new Map<string, number>();
+      for (const state of ordered) {
+        const id = state.transfers.at(-1)!.playerOut.id;
+        const count = endingCounts.get(id) ?? 0;
+        if (count >= 2) continue;
+        endingCounts.set(id, count + 1);
+        nextBeam.set(state.key, state);
+      }
+    }
     for (const state of legal.slice(0, Math.floor(TRANSFER_BEAM_WIDTH / 2))) {
       nextBeam.set(state.key, state);
     }

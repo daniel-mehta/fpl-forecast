@@ -47,10 +47,11 @@ bank.
 
 The hash-based `#your-team` view works on the same static GitHub Pages document and uses only the
 single frozen official forecast already loaded by the dashboard. Users manually select a legal
-15-player squad, enter bank and free transfers, and correct each player's selling price when it
-differs from the current official market price. The squad, selling prices, bank, free-transfer
-count and transfer-mode preference are stored only in browser `localStorage`; the saved record is invalidated when season,
-Gameweek, run ID or the frozen player identity changes. No squad data are transmitted.
+15-player squad, enter bank and a free-transfer limit from 0 to 15, and correct each player's
+selling price when it differs from the current official market price. The squad, selling prices,
+bank, free-transfer count and transfer-mode preference are stored only in browser `localStorage`;
+the saved record is invalidated when season, Gameweek, run ID or the frozen player identity changes.
+No squad data are transmitted.
 
 Your Team ports the Python D2 fixed-squad lineup refinement and exact independent-appearance
 objective to TypeScript. Shared deterministic fixtures are recalculated by Python and asserted by
@@ -63,15 +64,18 @@ most one paid move is shown and only if its net improvement remains positive aft
 hit.
 
 Selecting **Combine recommendations into one plan** retains the connected multi-transfer planner.
-Affordability then uses every outgoing selling price and the evolving bank. Unused free transfers
-are rolled when the best exact retained plan uses fewer moves than the entered maximum. Both modes
-cover the currently published Gameweek only.
+Affordability then uses every outgoing selling price and the evolving bank. Enter up to 15 to explore
+a Wildcard or Free Hit squad; the planner treats this as a transfer allowance and does not model chip
+activation, Free Hit squad reversion, or future free-transfer balances. For ordinary limits up to
+five, unused free transfers are reported as rolled. Both modes cover the currently published
+Gameweek only.
 
 The multi-transfer search is deliberately bounded. For every owned player, the six strongest
 same-position replacements by authoritative unconditional expected points enter a deterministic
-beam of 120 partial legal-plan candidates. The strongest retained legal plan at each permitted
-transfer depth receives exact inherited D2 refinement across 32,768 appearance states. The chosen
-plan is the strongest exact result across depth zero and every permitted transfer depth; an
+beam of 120 partial plan candidates. For limits above five, the beam reserves some states ending at
+each outgoing player to preserve paths toward higher transfer counts. The strongest retained legal
+plan at each permitted transfer depth receives exact inherited D2 refinement across 32,768 appearance
+states. The chosen plan is the strongest exact result across depth zero and every permitted transfer depth; an
 individually negative move can therefore survive the bounded beam when it releases funds for a
 positive later upgrade. Up to two additional replacements per outgoing player are then exactly
 evaluated with all other primary transfers fixed; illegal, duplicated or unaffordable dependent
