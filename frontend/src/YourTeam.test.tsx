@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { FrontendData } from "./data";
 import { IndependentTransferResults, TransferResults, YourTeamPage, type CombinedCalculation, type IndependentCalculation } from "./YourTeam";
 import { legalSquad, projectionPool } from "./yourTeamTestFixtures";
@@ -10,7 +10,15 @@ import { importTeam } from "./yourTeamImport";
 import { recommendIndependentTransfers, type TransferOption, type TransferRecommendationResult } from "./yourTeamTransfers";
 
 vi.mock("./yourTeamImport", () => ({ importTeam: vi.fn() }));
-afterEach(() => vi.clearAllMocks());
+let originalStorage: PropertyDescriptor | undefined;
+beforeEach(() => {
+  originalStorage = Object.getOwnPropertyDescriptor(window, "localStorage");
+  Object.defineProperty(window, "localStorage", { configurable: true, value: memoryStorage() });
+});
+afterEach(() => {
+  if (originalStorage) Object.defineProperty(window, "localStorage", originalStorage);
+  vi.clearAllMocks();
+});
 
 function data(overrides: Partial<FrontendData> = {}): FrontendData {
   return {
